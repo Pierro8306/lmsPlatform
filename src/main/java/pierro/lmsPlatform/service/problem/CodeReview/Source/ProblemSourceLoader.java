@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
+import pierro.lmsPlatform.dto.request.Judge.SubmitDto;
+import pierro.lmsPlatform.dto.response.Project.SubmissionDto;
 import pierro.lmsPlatform.service.problem.CodeReview.model.Lang;
 import pierro.lmsPlatform.service.problem.CodeReview.model.ReviewModels.SourceBundle;
 import pierro.lmsPlatform.service.problem.CodeReview.model.ReviewModels.SourceFile;
@@ -36,8 +38,8 @@ public class ProblemSourceLoader {
 
     private final TargetReader reader;
 
-    public SourceBundle load(String submissionId) throws IOException {
-        var info = reader.problem(submissionId);// cần hỏi tại sao không dùng info
+    public SourceBundle load(SubmitDto submitDto) throws IOException {
+        var info = reader.problem(submitDto);
         Lang lang = Lang.fromName(info.language())
                 .orElseThrow(() -> new IllegalArgumentException("Không hỗ trợ ngôn ngữ này"));
 

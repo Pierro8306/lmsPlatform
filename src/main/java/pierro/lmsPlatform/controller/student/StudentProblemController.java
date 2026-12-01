@@ -11,7 +11,12 @@ import pierro.lmsPlatform.dto.response.ResponseObject;
 import pierro.lmsPlatform.entity.problem.Problem;
 import pierro.lmsPlatform.service.judge.JudgeQueue;
 import pierro.lmsPlatform.service.problem.StudentProblemService;
+import pierro.lmsPlatform.service.problem.CodeReview.CodeReviewService;
+import pierro.lmsPlatform.service.problem.CodeReview.Source.ProblemSourceLoader;
+import pierro.lmsPlatform.service.problem.CodeReview.model.ReviewModels.ReviewReport;
+import pierro.lmsPlatform.service.problem.CodeReview.model.ReviewModels.SourceBundle;
 
+import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 
 @RestController
@@ -82,4 +87,17 @@ public class StudentProblemController {
                 studentProblemService.getSubmissionDetail(userId, id, submissionId)
         );
     }
+    // Chấm code review cho bài nộp của sinh viên
+        private final ProblemSourceLoader loader;
+        private final CodeReviewService service;
+        @PostMapping("/codereview")
+        public ReviewReport run(
+                @RequestBody SubmitDto submitDto) throws IOException {
+                SourceBundle bundle = loader.load(submitDto);
+                try {
+                return service.analyze(bundle);
+                } finally {
+                loader.cleanup(bundle);   // bắt buộc: xóa thư mục tạm
+                }
+        }
 }
