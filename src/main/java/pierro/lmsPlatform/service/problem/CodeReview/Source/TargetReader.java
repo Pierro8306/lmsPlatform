@@ -1,6 +1,5 @@
 package pierro.lmsPlatform.service.problem.CodeReview.Source;
 
-import java.lang.foreign.Linker.Option;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -9,7 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import pierro.lmsPlatform.dto.request.Judge.SubmitDto;
 import pierro.lmsPlatform.entity.problem.Problem;
-import pierro.lmsPlatform.entity.problem.Submission;
 import pierro.lmsPlatform.repository.problem.ProblemRepository;
 import pierro.lmsPlatform.repository.problem.SubmissionRepository;
 import pierro.lmsPlatform.repository.project.ProjectSubmissionRepository;
@@ -25,7 +23,6 @@ public class TargetReader {
     private final IdObfuscator idObfuscator;
     private final SubmissionRepository submissions;
     private final ProblemRepository problemRepository;
-    private final ProjectSubmissionRepository projectSubmissionRepository;
     private final ProjectSubmissionRepository projectSubmissions;
 
     @Transactional(readOnly = true)
