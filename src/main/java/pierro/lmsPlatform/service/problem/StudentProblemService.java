@@ -43,7 +43,7 @@ public class StudentProblemService {
 
         Long groupId = groupIdOf(userId);
 
-        return problemRepository.findByPublishedTrueAndGroups_Id(groupId)
+        return problemRepository.findAvailableForGroup(groupId)
                 .stream()
                 .map(p -> {
                     Map<String, Object> map = new java.util.HashMap<>();
@@ -110,9 +110,9 @@ public class StudentProblemService {
                         )
                 );
 
-        boolean assigned = p.getGroups()
-                .stream()
-                .anyMatch(g -> g.getId().equals(groupId));
+        boolean assigned = p.getGroups().isEmpty()
+                || (groupId != null && p.getGroups().stream().anyMatch(
+                        g -> g.getId().equals(groupId)));
 
         if (!p.isPublished() || !assigned) {
             throw new ResourceNotFoundException(
@@ -208,9 +208,7 @@ public class StudentProblemService {
 
         // Kiểm tra học viên đã được xếp nhóm chưa
         if (u.getUserGroup() == null) {
-            throw new ForbiddenException(
-                    "Bạn chưa thuộc nhóm nào"
-            );
+            return u.getUserGroup() == null ? null : u.getUserGroup().getId();
         }
         return u.getUserGroup().getId();
     }
