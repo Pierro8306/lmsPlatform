@@ -4,6 +4,8 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.PositiveOrZero;
+import pierro.lmsPlatform.entity.problem.CheckerMode;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,13 +30,25 @@ public record ProblemRequest(@NotBlank
                              @Min(1)
                              Integer maxAttempts,
                              List<String> groupIds,
-                             List<TestCaseItemRequest> testCases) {
+                             List<TestCaseItemRequest> testCases,
+                             CheckerMode checkerMode,
+                             @PositiveOrZero(message = "Epsilon phải >= 0")
+                             Double epsilon) {
 
     public ProblemRequest(String title, String slug, String content, String difficulty,
                           int timeLimitMs, int memoryLimitKb, boolean published,
                           LocalDateTime startAt, LocalDateTime deadline, Boolean allowLate,
                           Integer maxAttempts, List<String> groupIds) {
         this(title, slug, content, difficulty, timeLimitMs, memoryLimitKb, published,
-                startAt, deadline, allowLate, maxAttempts, groupIds, null);
+                startAt, deadline, allowLate, maxAttempts, groupIds, null, null, null);
+    }
+
+    public ProblemRequest(String title, String slug, String content, String difficulty,
+                          int timeLimitMs, int memoryLimitKb, boolean published,
+                          LocalDateTime startAt, LocalDateTime deadline, Boolean allowLate,
+                          Integer maxAttempts, List<String> groupIds,
+                          List<TestCaseItemRequest> testCases) {
+        this(title, slug, content, difficulty, timeLimitMs, memoryLimitKb, published,
+                startAt, deadline, allowLate, maxAttempts, groupIds, testCases, null, null);
     }
 }

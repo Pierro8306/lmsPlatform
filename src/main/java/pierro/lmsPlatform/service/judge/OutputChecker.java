@@ -1,6 +1,7 @@
 package pierro.lmsPlatform.service.judge;
 
 import org.springframework.stereotype.Component;
+import pierro.lmsPlatform.entity.problem.CheckerMode;
 
 import java.util.regex.Pattern;
 
@@ -13,13 +14,38 @@ public class OutputChecker {
     private static final Pattern INTEGER = Pattern.compile("[-+]?\\d+");
 
     /**
-     * @param epsilon 0 -> so khớp theo dòng (bỏ khoảng trắng cuối dòng, thống nhất \r\n, bỏ dòng trống cuối)
-     *                >0 -> so từng token; token là số thực thì cho phép sai số tương đối/tuyệt đối epsilon;
-     *                      hai token cùng là số NGUYÊN thì luôn so chính xác (không áp epsilon)
+     * Tương thích ngược:
+     * @param epsilon 0 -> WHITESPACE (chuẩn hóa cuối dòng, \r\n, dòng trống cuối)
+     *                >0 -> TOKEN có sai số số thực epsilon
      */
     public boolean check(String actual, String expected, double epsilon) {
-        if (epsilon > 0) return checkTokens(actual, expected, epsilon);
-        return normalize(actual).equals(normalize(expected));
+        return check(actual, expected, CheckerMode.resolve(null, epsilon), epsilon);
+    }
+
+    /**
+     * @param mode    WHITESPACE -> so khớp theo dòng (bỏ khoảng trắng cuối dòng, thống nhất \r\n/\r -> \n, bỏ dòng trống cuối)
+     *                TOKEN      -> so từng token (bỏ qua khác biệt khoảng trắng/xuống dòng);
+     *                              epsilon == 0 -> so chuỗi token chính xác;
+     *                              epsilon > 0  -> token là số thực thì cho phép sai số tương đối/tuyệt đối epsilon,
+     *                                              hai token cùng là số NGUYÊN thì luôn so chính xác (không áp epsilon)
+     *                STRICT     -> khớp tuyệt đối từng ký tự (kể cả khoảng trắng đầu/cuối dòng, dòng trống, \r\n vs \n)
+     * @param epsilon sai số cho phép khi mode = TOKEN (>= 0)
+     */
+    public boolean check(String actual, String expected, CheckerMode mode, double epsilon) {
+        CheckerMode effectiveMode = CheckerMode.resolve(mode, epsilon);
+        return switch (effectiveMode) {
+            case STRICT -> checkStrict(actual, expected);
+            case WHITESPACE -> normalize(actual).equals(normalize(expected));
+            case TOKEN -> checkTokens(actual, expected, epsilon);
+        };
+    }
+
+    private static boolean checkStrict(String actual, String expected) {
+        return nonNull(actual).equals(nonNull(expected));
+    }
+
+    private static String nonNull(String s) {
+        return s == null ? "" : s;
     }
 
     static String normalize(String s) {
@@ -37,6 +63,12 @@ public class OutputChecker {
         String[] a = tokens(actual);
         String[] b = tokens(expected);
         if (a.length != b.length) return false;
+        if (!(eps > 0)) {
+            for (int i = 0; i < a.length; i++) {
+                if (!a[i].equals(b[i])) return false;
+            }
+            return true;
+        }
         for (int i = 0; i < a.length; i++) {
             if (a[i].equals(b[i])) continue;
             if (INTEGER.matcher(a[i]).matches() && INTEGER.matcher(b[i]).matches()) {

@@ -8,6 +8,7 @@ import pierro.lmsPlatform.dto.request.Judge.JudgeRequest.TestCaseData;
 import pierro.lmsPlatform.dto.request.Judge.LanguageConfig;
 import pierro.lmsPlatform.dto.response.Judge.JudgeReport;
 import pierro.lmsPlatform.dto.response.Judge.JudgeReport.TestResult;
+import pierro.lmsPlatform.entity.problem.CheckerMode;
 import pierro.lmsPlatform.entity.problem.Verdict;
 import pierro.lmsPlatform.service.judge.DockerSandbox.RunResult;
 
@@ -83,7 +84,7 @@ public class JudgeService {
                     break;
                 }
                 RunResult rr = sandbox.run(workDir, lang, tc.input(), req.timeLimitMs(), req.memoryLimitKb());
-                TestResult tr = evaluate(tc, rr, req.epsilon());
+                TestResult tr = evaluate(tc, rr, req.checkerMode(), req.epsilon());
                 results.add(tr);
 
                 maxTime = Math.max(maxTime, tr.timeMs());
@@ -117,7 +118,9 @@ public class JudgeService {
             return "Invalid time limit (" + MIN_TIME_LIMIT_MS + ".." + MAX_TIME_LIMIT_MS + " ms)";
         if (req.memoryLimitKb() < MIN_MEMORY_KB || req.memoryLimitKb() > MAX_MEMORY_KB)
             return "Invalid memory limit (" + MIN_MEMORY_KB + ".." + MAX_MEMORY_KB + " KB)";
-        if (!(req.epsilon() >= 0)) return "Invalid epsilon"; // chặn cả NaN
+        if (!Double.isFinite(req.epsilon()) || req.epsilon() < 0) return "Invalid epsilon"; // chặn cả NaN và Infinity
+        if (req.checkerMode() != CheckerMode.TOKEN && req.epsilon() > 0)
+            return "Epsilon is only allowed with TOKEN checker mode";
         for (TestCaseData tc : req.testCases()) {
             if (tc == null) return "Null test case";
             if (!(tc.scoreWeight() >= 0)) return "Invalid score weight on test " + tc.id();
@@ -125,7 +128,7 @@ public class JudgeService {
         return null;
     }
 
-    private TestResult evaluate(TestCaseData tc, RunResult rr, double epsilon) {
+    private TestResult evaluate(TestCaseData tc, RunResult rr, CheckerMode checkerMode, double epsilon) {
         Verdict v;
         String msg = "";
         switch (rr.status()) {
@@ -141,17 +144,36 @@ public class JudgeService {
                 msg = shorten(rr.stderr(), 500);
             }
             default -> { // OK
-                if (checker.check(rr.stdout(), tc.expectedOutput(), epsilon)) {
+                if (checker.check(rr.stdout(), tc.expectedOutput(), checkerMode, epsilon)) {
                     v = Verdict.AC;
                 } else {
                     v = Verdict.WA;
                     if (!tc.hidden()) // không lộ đáp án của test ẩn
-                        msg = "Expected: " + shorten(tc.expectedOutput(), 200)
-                            + " | Got: " + shorten(rr.stdout(), 200);
+                        msg = "Expected: " + formatOutput(tc.expectedOutput(), 200, checkerMode)
+                            + " | Got: " + formatOutput(rr.stdout(), 200, checkerMode);
                 }
             }
         }
         return new TestResult(tc.id(), v, rr.timeMs(), rr.memoryKb(), msg);
+    }
+
+    private static String formatOutput(String s, int max, CheckerMode mode) {
+        if (mode == CheckerMode.STRICT) {
+            String raw = s == null ? "" : s;
+            boolean truncated = raw.length() > max;
+            String shown = truncated ? raw.substring(0, max) : raw;
+            shown = shown.replace("\\", "\\\\")
+                    .replace("\r", "\\r")
+                    .replace("\n", "\\n")
+                    .replace("\t", "\\t");
+            return "\"" + shown + "\"" + (truncated ? "..." : "");
+        }
+        if (mode == CheckerMode.WHITESPACE) {
+            if (s == null) return "";
+            String stripped = s.stripTrailing();
+            return stripped.length() > max ? stripped.substring(0, max) + "..." : stripped;
+        }
+        return shorten(s, max);
     }
 
     private static String shorten(String s, int max) {

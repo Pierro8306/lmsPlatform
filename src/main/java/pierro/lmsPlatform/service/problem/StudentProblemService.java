@@ -11,6 +11,7 @@ import pierro.lmsPlatform.dto.response.problem.ProblemSubmissionResponse;
 import pierro.lmsPlatform.dto.response.problem.StudentProblemDetail;
 import pierro.lmsPlatform.dto.response.problem.SubmissionTestResultDto;
 import pierro.lmsPlatform.entity.auth.User;
+import pierro.lmsPlatform.entity.problem.CheckerMode;
 import pierro.lmsPlatform.entity.problem.Problem;
 import pierro.lmsPlatform.entity.problem.Submission;
 import pierro.lmsPlatform.entity.problem.SubmissionTestResult;
@@ -78,6 +79,8 @@ public class StudentProblemService {
                 .toList();
 
         long usedAttempts = submissionRepository.countByProblemIdAndUserId(p.getId(), userId);
+        double epsilon = p.getEpsilon() != null ? p.getEpsilon() : 0.0;
+        CheckerMode checkerMode = CheckerMode.resolve(p.getCheckerMode(), epsilon);
 
         return new StudentProblemDetail(
                 ids.encode(p.getId()),
@@ -91,7 +94,9 @@ public class StudentProblemService {
                 isOpen(p),
                 p.getMaxAttempts(),
                 (int) usedAttempts,
-                samples
+                samples,
+                checkerMode,
+                epsilon
         );
     }
 
@@ -237,6 +242,9 @@ public class StudentProblemService {
                 ))
                 .toList();
 
+        double epsilon = problem.getEpsilon() != null ? problem.getEpsilon() : 0.0;
+        CheckerMode checkerMode = CheckerMode.resolve(problem.getCheckerMode(), epsilon);
+
         return new JudgeRequest(
                 submitDto.sourceCode(),
                 submitDto.language(),
@@ -244,7 +252,8 @@ public class StudentProblemService {
                 problem.getMemoryLimitKb(),
                 testCases,
                 false,
-                0
+                checkerMode,
+                epsilon
         );
     }
 

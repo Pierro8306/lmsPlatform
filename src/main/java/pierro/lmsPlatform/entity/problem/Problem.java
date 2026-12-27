@@ -51,6 +51,13 @@ public class Problem {
     @Column(name = "max_attempts")
     private Integer maxAttempts;            // null = không giới hạn
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "checker_mode", length = 20)
+    private CheckerMode checkerMode = CheckerMode.WHITESPACE;  // nullable để ddl-auto=update không lỗi với dữ liệu cũ
+
+    @Column(name = "epsilon")
+    private Double epsilon = 0.0;                              // chỉ áp dụng khi checkerMode = TOKEN (0 = so token chính xác)
+
     @ManyToMany
     @JoinTable(name = "problem_groups",
             joinColumns = @JoinColumn(name = "id_problem"),

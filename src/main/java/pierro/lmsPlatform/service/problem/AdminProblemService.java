@@ -11,6 +11,7 @@ import pierro.lmsPlatform.dto.response.problem.ProblemSubmissionDetailResponse;
 import pierro.lmsPlatform.dto.response.problem.ProblemSubmissionResponse;
 import pierro.lmsPlatform.dto.response.problem.SubmissionTestResultDto;
 import pierro.lmsPlatform.dto.response.problem.TestCaseResponse;
+import pierro.lmsPlatform.entity.problem.CheckerMode;
 import pierro.lmsPlatform.entity.problem.Problem;
 import pierro.lmsPlatform.entity.problem.Submission;
 import pierro.lmsPlatform.entity.problem.TestCase;
@@ -216,6 +217,17 @@ public class AdminProblemService {
         p.setDeadline(r.deadline());
         p.setAllowLate(Boolean.TRUE.equals(r.allowLate()));
         p.setMaxAttempts(r.maxAttempts());
+        double epsilon = r.epsilon() == null ? 0.0 : r.epsilon();
+        if (!Double.isFinite(epsilon) || epsilon < 0) {
+            throw new BadRequestException("Epsilon phải là số hữu hạn >= 0");
+        }
+        if (epsilon == 0.0) epsilon = 0.0;
+        CheckerMode checkerMode = CheckerMode.resolve(r.checkerMode(), epsilon);
+        if (checkerMode != CheckerMode.TOKEN && epsilon > 0) {
+            throw new BadRequestException("Epsilon > 0 chỉ được dùng với chế độ chấm TOKEN");
+        }
+        p.setCheckerMode(checkerMode);
+        p.setEpsilon(epsilon);
         p.getGroups().clear();  // xóa danh sách nhóm cũ
         if (r.groupIds() != null) {  // gán lại các nhóm mới
             for (String gh : r.groupIds()) {
@@ -302,6 +314,8 @@ public class AdminProblemService {
     }
 
     private ProblemResponse toResponse(Problem p, int testCaseCount) {
+        double epsilon = p.getEpsilon() != null ? p.getEpsilon() : 0.0;
+        CheckerMode checkerMode = CheckerMode.resolve(p.getCheckerMode(), epsilon);
         return new ProblemResponse(
                 ids.encode(p.getId()),
                 p.getTitle(),
@@ -319,7 +333,9 @@ public class AdminProblemService {
                         .stream()
                         .map(g -> ids.encode(g.getId()))
                         .toList(),
-                testCaseCount
+                testCaseCount,
+                checkerMode,
+                epsilon
         );
     }
 
