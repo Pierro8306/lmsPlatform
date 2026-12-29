@@ -240,8 +240,8 @@ public class CodeReviewService {
 
 
 
-    /** Hash tổng của toàn bộ source file (path + hash từng file). */
-    private String bundleHash(SourceBundle b) {
+    /** Hash tổng của toàn bộ source file (path + hash từng file). */   
+     private String bundleHash(SourceBundle b) {
         StringBuilder sb = new StringBuilder();
         b.listSourceFiles().stream().sorted(Comparator.comparing(SourceFile::path))
                 .forEach(f -> sb.append('\n').append(f.path()).append(':').append(f.hash()));
