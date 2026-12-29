@@ -19,9 +19,9 @@ public class Project {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    @Column(unique = true,nullable = false,columnDefinition = "NVARCHAR(255)")
     private String title;
-
+    @Column(columnDefinition = "NVARCHAR(MAX)")
     private String description;
 
     private LocalDateTime deadline;

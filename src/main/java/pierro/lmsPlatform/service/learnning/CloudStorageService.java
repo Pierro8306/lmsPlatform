@@ -39,8 +39,6 @@ public class CloudStorageService {
 
     public record StoredObject(String key, String contentType, long size) {}
 
-    // Allow-list by extension. The Content-Type comes from here, never from the client.
-    // html/svg/js are deliberately absent: served inline they would run script on the storage origin.
     private static final Map<String, String> VIDEO_TYPES = Map.of(
             "mp4", "video/mp4",
             "m4v", "video/mp4",

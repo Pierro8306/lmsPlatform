@@ -14,8 +14,8 @@ import java.time.LocalDateTime;
 @Table(name = "analysis_cache")
 public class AnalysisCache {
     @Id @Column(name = "cache_key", length = 64)
-    private String cacheKey;         
-    @Column(columnDefinition = "TEXT", nullable = false) 
+    private String cacheKey;
+    @Column(nullable = false,columnDefinition = "VARCHAR(MAX)")
     private String payload;
     @Column(name = "hit_count") 
     private int hitCount;

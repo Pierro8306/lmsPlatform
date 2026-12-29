@@ -9,10 +9,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Turns the object paths stored in Lesson.video_url / Lesson.attachment_urls into
- * public URLs under CLOUD_STORAGE_URL. Pure string work: never touches the network or file bytes.
- */
 @Component
 public class StorageUrlResolver {
 
@@ -21,7 +17,8 @@ public class StorageUrlResolver {
 
     private final String baseUrl;
 
-    public StorageUrlResolver(@Value("${CLOUD_STORAGE_URL:}") String baseUrl) {
+    public StorageUrlResolver(@Value("${CLOUD_STORAGE_URL:}/" +
+            "${CLOUD_STORAGE_BUCKET:}") String baseUrl) {
         String b = baseUrl == null ? "" : baseUrl.trim();
         while (b.endsWith("/")) b = b.substring(0, b.length() - 1);
         this.baseUrl = b;

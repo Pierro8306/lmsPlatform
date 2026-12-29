@@ -18,7 +18,9 @@ public class Event {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(unique = true,nullable = false,columnDefinition = "NVARCHAR(255)")
     private String title;
+    @Column(nullable = false,columnDefinition = "NVARCHAR(MAX)")
     private String description;
     private LocalDate date;
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)

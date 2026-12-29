@@ -24,7 +24,7 @@ public class User {
     @JoinColumn(name = "id_user_group")
     private UserGroup userGroup;
 
-    @Column(unique = true, nullable = false,columnDefinition = "VARCHAR(100)")
+    @Column(unique = true, nullable = false,columnDefinition = "NVARCHAR(100)")
     private String username;
     @Email
     @Column(unique = true, length = 255)
