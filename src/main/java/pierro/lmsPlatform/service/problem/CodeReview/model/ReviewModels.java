@@ -61,7 +61,7 @@ public final class ReviewModels {
         }
     }
 
-    // Output sau khi gộp tool tĩnh + LLM
+    // Output của tool tĩnh (static analyzer)
     public record Finding(String file, int line, Severity severity, String category,
                           String source, String ruleId, String message,
                           String suggestion, List<String> confirmedBy) {}
