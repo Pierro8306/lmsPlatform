@@ -15,6 +15,7 @@ public class Lesson {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String title;
+    @Column(columnDefinition = "NVARCHAR(MAX)")
     private String content;
     @Column(length = 1000)
     private String video_url;
