@@ -1,4 +1,4 @@
-package pierro.lmsPlatform.security.rateLimit;
+package pierro.lmsPlatform.service.auth;
 
 import org.springframework.stereotype.Service;
 import pierro.lmsPlatform.security.exception.TooManyRequestsException;
@@ -60,6 +60,7 @@ public class LoginAttemptService {
 
     public void recordFailure(String key) {
         Instant now = Instant.now();
+        // dọn bớt các entry đã hết hạn/cũ (isStale(now)) để tránh phình RAM
         if (attempts.size() > CLEANUP_THRESHOLD) {
             attempts.entrySet().removeIf(e -> e.getValue().isStale(now));
         }

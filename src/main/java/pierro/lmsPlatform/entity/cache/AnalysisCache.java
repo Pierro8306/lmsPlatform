@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Getter 
 @Setter 
 @NoArgsConstructor
-@Table(name = "analysis_cache")
+@Table(name = "analysis_caches")
 public class AnalysisCache {
     @Id @Column(name = "cache_key", length = 64)
     private String cacheKey;

@@ -15,7 +15,6 @@ import pierro.lmsPlatform.security.exception.ResourceNotFoundException;
 import pierro.lmsPlatform.security.exception.UnauthorizedException;
 import pierro.lmsPlatform.security.jwt.JwtService;
 import pierro.lmsPlatform.security.jwt.TokenBlacklistService;
-import pierro.lmsPlatform.security.rateLimit.LoginAttemptService;
 
 @Service
 @RequiredArgsConstructor

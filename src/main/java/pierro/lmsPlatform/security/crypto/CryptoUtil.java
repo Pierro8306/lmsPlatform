@@ -41,17 +41,17 @@ public class CryptoUtil {
             byte[] iv = new byte[IV_LENGTH];
             secureRandom.nextBytes(iv);
 
-            Cipher cipher = Cipher.getInstance(ALGORITHM);
-            GCMParameterSpec parameterSpec = new GCMParameterSpec(TAG_LENGTH_BIT, iv);
-            cipher.init(Cipher.ENCRYPT_MODE, secretKey, parameterSpec);
+            Cipher cipher = Cipher.getInstance(ALGORITHM); // lớp lõi thực hiện mã hóa và giải mã của Java Cryptography Architecture (JCA)
+            GCMParameterSpec parameterSpec = new GCMParameterSpec(TAG_LENGTH_BIT, iv); // lớp tham số cấu hình cho chế độ mã hóa AES-GCM khi khởi tạo cipher
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey, parameterSpec); // nạp chế độ hoạt động
 
             byte[] cipherText = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
 
-            ByteBuffer byteBuffer = ByteBuffer.allocate(iv.length + cipherText.length);
-            byteBuffer.put(iv);
+            ByteBuffer byteBuffer = ByteBuffer.allocate(iv.length + cipherText.length); // cấp phát buffer byte nằm trên heap Java
+            byteBuffer.put(iv); // đưa vaò 12 byte random
             byteBuffer.put(cipherText);
 
-            return Base64.getEncoder().encodeToString(byteBuffer.array());
+            return Base64.getEncoder().encodeToString(byteBuffer.array()); // chuyển chuỗi byte thành base 64 để thuận tiện vận chuyển và lưu trữ
 
         } catch (Exception e) {
             throw new RuntimeException("Encrypt failed", e);
