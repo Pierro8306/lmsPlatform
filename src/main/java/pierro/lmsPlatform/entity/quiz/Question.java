@@ -20,10 +20,10 @@ public class Question extends BaseEntity {
     private Long id;
 
     // length 2000: mặc định 255 ký tự không đủ cho đề dài
-    @Column(nullable = false, length = 2000)
+    @Column(nullable = false, length = 2000, columnDefinition = "NVARCHAR(2000)")
     private String content;
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "NVARCHAR(255)")
     private String subject;
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true)
