@@ -2,8 +2,7 @@
 package pierro.lmsPlatform.service.judge;
 
 import jakarta.annotation.PreDestroy;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import pierro.lmsPlatform.dto.request.Judge.JudgeRequest;
@@ -21,9 +20,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Mọi future trả về đều được đảm bảo HOÀN THÀNH (kể cả khi app shutdown): bài đang chấm bị interrupt,
  * bài còn trong hàng đợi được trả kết quả SE thay vì treo vĩnh viễn.
  */
+@Slf4j
 @Component
 public class JudgeQueue {
-    private static final Logger log = LoggerFactory.getLogger(JudgeQueue.class);
     private static final int QUEUE_CAPACITY = 500;
 
     private final JudgeService judgeService;

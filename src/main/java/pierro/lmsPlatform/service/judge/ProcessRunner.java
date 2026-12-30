@@ -22,7 +22,7 @@ final class ProcessRunner {
         Process p = new ProcessBuilder(cmd).start();
         p.getOutputStream().close(); // không có stdin
 
-        Collector out = new Collector(p.getInputStream(), maxBytesPerStream);
+        Collector out = new Collector(p.getInputStream(), maxBytesPerStream); // dùng Collector đọc và gom dữ liệu từ một luồng đầu ra
         Collector err = new Collector(p.getErrorStream(), maxBytesPerStream);
         out.start();
         err.start();

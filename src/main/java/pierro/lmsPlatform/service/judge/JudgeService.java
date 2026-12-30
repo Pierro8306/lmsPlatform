@@ -1,7 +1,6 @@
 package pierro.lmsPlatform.service.judge;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import pierro.lmsPlatform.dto.request.Judge.JudgeRequest;
 import pierro.lmsPlatform.dto.request.Judge.JudgeRequest.TestCaseData;
@@ -20,9 +19,9 @@ import java.util.List;
 import java.util.Optional;
 
 /** Chấm 1 bài nộp: validate -> compile 1 lần -> chạy lần lượt từng test -> tổng hợp kết quả. */
+@Slf4j
 @Service
 public class JudgeService {
-    private static final Logger log = LoggerFactory.getLogger(JudgeService.class);
 
     static final int MAX_SOURCE_CHARS = 256 * 1024;
     static final int MAX_TEST_CASES = 200;
