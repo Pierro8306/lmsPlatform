@@ -12,6 +12,11 @@ public interface ProblemRepository extends JpaRepository<Problem,Long> {
     // Kiểm tra slug đã tồn tại chưa
     boolean existsBySlug(String slug);
 
+    // Kiểm tra tiêu đề đã tồn tại chưa
+    boolean existsByTitle(String title);
+
+    boolean existsByTitleAndIdNot(String title, Long id);
+
     // Tìm bài tập theo slug
     Optional<Problem> findBySlug(String slug);
 

@@ -2,13 +2,16 @@ package pierro.lmsPlatform.controller.admin;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import pierro.lmsPlatform.dto.request.problem.ProblemRequest;
 import pierro.lmsPlatform.dto.request.problem.TestCaseItemRequest;
 import pierro.lmsPlatform.dto.request.problem.TestCaseRequest;
 import pierro.lmsPlatform.dto.response.ResponseObject;
 import pierro.lmsPlatform.service.problem.AdminProblemService;
+import pierro.lmsPlatform.service.problem.ProblemImportService;
 
 import java.util.List;
 
@@ -17,6 +20,19 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AdminProblemController {
     private final AdminProblemService service;
+    private final ProblemImportService importService;
+
+    // Import nhiều bài tập + test case từ file ZIP
+    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResponseObject> importFromZip(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "overwrite", defaultValue = "false") boolean overwrite
+    ) {
+        return ResponseObject.ok(
+                "Import bài tập từ file ZIP thành công",
+                importService.importZip(file, overwrite)
+        );
+    }
 
     // Lấy danh sách bài tập
     @GetMapping
