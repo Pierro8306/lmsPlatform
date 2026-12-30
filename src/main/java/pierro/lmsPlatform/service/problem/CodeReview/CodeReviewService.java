@@ -35,14 +35,12 @@ import pierro.lmsPlatform.service.problem.CodeReview.model.ReviewModels.StaticVe
 import pierro.lmsPlatform.service.problem.CodeReview.tools.SkippedException;
 import pierro.lmsPlatform.service.problem.CodeReview.tools.StaticAnalyzer;
 
-/**
- * Pipeline: cache báo cáo -> phân tích tĩnh -> LLM thẩm định (cache từng file) -> merge -> cache báo cáo.
- */
+    // Pipeline: cache báo cáo -> phân tích tĩnh -> LLM thẩm định -> merge -> cache báo cáo.
 @Service
 public class CodeReviewService {
     private static final Logger log = LoggerFactory.getLogger(CodeReviewService.class);
 
-    /** Tăng khi đổi image tool / ruleset: cache báo cáo cũ tự vô hiệu. */
+    // Tăng khi đổi image tool / ruleset: cache báo cáo cũ tự vô hiệu.
     static final String TOOLS_VERSION = "1";
 
     private static final int MAX_FILES_LLM = 15;
@@ -118,7 +116,6 @@ public class CodeReviewService {
             if (r.error() != null || r.review() == null) {
                 complete = false;
                 warnings.add(    "LLM lỗi tạm thời: " + f.path() + " (" + r.error() + ")");
-//                warnings.add("LLM lỗi tạm thời: " + f.path());
                 continue;   // finding tĩnh của file này sẽ được giữ nguyên ở bước dưới
             }
             handledFiles.add(f.path());
@@ -140,15 +137,15 @@ public class CodeReviewService {
                         blank(v.suggestion()) ? s.suggestion() : v.suggestion(),
                         List.of("LLM")));
             }
-            // Finding tĩnh mà LLM không nhắc tới: giữ nguyên
+            // Finding tĩnh mà LLM không nhắc tới
             for (int i = 0; i < sf.size(); i++) {
                 if (!judged.contains(i)) findings.add(sf.get(i));
             }
-            // Finding tĩnh vượt trần prompt: giữ nguyên
+            // Finding tĩnh vượt trần prompt
             List<Finding> all = byFile.getOrDefault(f.path(), List.of());
             if (all.size() > sf.size()) findings.addAll(all.subList(sf.size(), all.size()));
 
-            // Vấn đề MỚI do LLM phát hiện
+            // Vấn đề mới do LLM phát hiện
             int lineCount = f.content().split("\n", -1).length;
             for (LlmIssue i : fr.issues().stream().limit(MAX_LLM_ISSUES).toList()) {
                 int line = (i.line() >= 1 && i.line() <= lineCount) ? i.line() : 0;   // LLM bịa dòng thì về 0
@@ -157,7 +154,7 @@ public class CodeReviewService {
             }
         }
 
-        // File không qua LLM (vượt giới hạn hoặc LLM lỗi, hoặc path không khớp): giữ finding tĩnh
+        // File không qua LLM 
         byFile.forEach((path, list) -> {
             if (!handledFiles.contains(path)) findings.addAll(list);
         });
@@ -173,7 +170,6 @@ public class CodeReviewService {
 
         ReviewReport report = new ReviewReport(bundleHash(b), summary, summaries, findings, warnings, complete);
 
-        // Báo cáo thiếu (lỗi tạm) thì KHÔNG cache. Cache từng file của LLM vẫn còn nên lần sau không tốn lại
         if (complete) cache.put(key, report);
         return report;
     }
@@ -213,7 +209,7 @@ public class CodeReviewService {
 
     // chọn file cho LLM
 
-    // Ưu tiên file có nhiều finding MEDIUM/HIGH, sau đó tới file lớn; dừng khi chạm giới hạn chi phí. */
+    // Ưu tiên file có nhiều finding MEDIUM/HIGH, sau đó tới file lớn; dừng khi chạm giới hạn chi phí. 
     private List<SourceFile> pickFiles(SourceBundle b, Map<String, List<Finding>> byFile, List<String> warnings) {
         Comparator<SourceFile> order = Comparator
                 .comparingLong((SourceFile f) -> urgency(byFile.get(f.path())))
@@ -240,7 +236,7 @@ public class CodeReviewService {
 
 
 
-    /** Hash tổng của toàn bộ source file (path + hash từng file). */   
+    // Hash tổng của toàn bộ source file (path + hash từng file)
      private String bundleHash(SourceBundle b) {
         StringBuilder sb = new StringBuilder();
         b.listSourceFiles().stream().sorted(Comparator.comparing(SourceFile::path))
@@ -252,8 +248,7 @@ public class CodeReviewService {
         return HashUtil.sha256(b.context() == null ? "" : b.context());
     }
 
-    //  tiện ích
-
+    //  sắp xếp finding
     private static Comparator<Finding> findingOrder() {
         return Comparator.comparing((Finding x) -> x.severity()).reversed()
                 .thenComparing((Finding x) -> x.file())

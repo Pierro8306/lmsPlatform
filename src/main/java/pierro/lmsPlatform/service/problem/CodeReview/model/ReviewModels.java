@@ -61,18 +61,24 @@ public final class ReviewModels {
         }
     }
 
-    // Output của tool tĩnh (static analyzer)
-    public record Finding(String file, int line, Severity severity, String category,
-                          String source, String ruleId, String message,
-                          String suggestion, List<String> confirmedBy) {}
+    // Output chung của tool tĩnh (static analyzer), và LLM (sau khi thẩm định)
+    public record Finding(String file, int line, 
+                        Severity severity,      //Mức độ lỗi
+                        String category,        // Loại lỗi
+                        String source ,         // Nguồn phát hiện: tool tĩnh nào
+                         String ruleId, String message,
+                        String suggestion, List<String> confirmedBy) {}
 
-    public record FileSummary(String path, String summary, String complexity) {}
+    public record FileSummary(String path,
+                              String summary, 
+                              String complexity //độ phực tạp của code
+                            ) {}
 
     // Output cuối của CodeReview
     public record ReviewReport(
-        String bundleHash,
-        String summary,
-        List<FileSummary> listFileSummaries,
+        String bundleHash, // hash tổng để cache
+        String summary,     // tóm tắt chung
+        List<FileSummary> listFileSummaries, // tóm tắt từng file
         List<Finding> listFindings,
         List<String> listWaring,
         boolean complete) {}
