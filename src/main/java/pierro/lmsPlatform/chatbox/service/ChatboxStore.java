@@ -17,10 +17,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Tách riêng các thao tác DB ngắn hạn để ChatboxService không giữ transaction/connection
- * trong lúc chờ phản hồi từ LLM.
- */
+
 @Component
 @RequiredArgsConstructor
 public class ChatboxStore {

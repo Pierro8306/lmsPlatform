@@ -58,7 +58,7 @@ public class ToolContainer {
         }
     }
 
-    /** 125: docker run lỗi (thiếu image, daemon...), 126/127: không chạy được hoặc không có lệnh, 137: bị kill (OOM). */
+    // báo lỗi hạ tầng
     private static boolean isInfraFailure(int exit) {
         return exit == 125 || exit == 126 || exit == 127 || exit == 137;
     }

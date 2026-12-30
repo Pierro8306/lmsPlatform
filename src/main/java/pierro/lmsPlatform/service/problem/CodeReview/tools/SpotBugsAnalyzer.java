@@ -47,7 +47,7 @@ private static final String SCRIPT =
         );
     }
 
-    String trimmed = xml.stripLeading();
+    String trimmed = xml.stripLeading(); //loại khoảng trắng
 
     if (!trimmed.startsWith("<?xml")
             && !trimmed.startsWith("<BugCollection")) {
@@ -60,7 +60,7 @@ private static final String SCRIPT =
     DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
 
     f.setFeature(
-        "http://apache.org/xml/features/disallow-doctype-decl",
+        "http://apache.org/xml/features/disallow-doctype-decl", // chống XXE
         true
     );
 
